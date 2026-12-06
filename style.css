@@ -1,0 +1,171 @@
+
+/* CHATTI TRADER - Premium Dark Design */
+
+:root {
+  --bg: #080d18;
+  --surface: #111a2b;
+  --surface2: #17243a;
+  --border: #263650;
+  --text: #f1f5ff;
+  --muted: #8d9bb2;
+  --green: #00d69a;
+  --red: #ff5268;
+  --blue: #438cff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  padding: 18px;
+}
+
+.container, main, .app {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+h1 span {
+  color: var(--green);
+}
+
+h2, h3 {
+  margin-bottom: 14px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+section, .card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 19px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.18);
+}
+
+button {
+  background: linear-gradient(135deg, #00d69a, #00a879);
+  color: #04150f;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+input, textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 13px;
+  margin-top: 9px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--green);
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+img, canvas {
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+.buy, .buy-signal {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.sell, .sell-signal {
+  color: var(--red);
+  font-weight: 800;
+}
+
+.no-signal {
+  color: #ffc857;
+  font-weight: 800;
+}
+
+.result, #result {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 17px;
+  text-align: center;
+}
+
+small {
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px 0;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 13px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+  section, .card, .panel {
+    padding: 15px;
+  }
+
+  button {
+    width: 100%;
+  }
+}
