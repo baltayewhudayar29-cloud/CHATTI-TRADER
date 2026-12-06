@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHATTI TRADER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09111d;color:#eaf1fa;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:20px}
+header h1{color:#27d69a;letter-spacing:2px}
+header p{color:#91a4b9}
+.card{background:#142235;border:1px solid #293d54;border-radius:15px;padding:17px;margin:15px 0}
+h3{margin-top:0;color:#65b5ff}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#091522;color:white;border:1px solid #344b64;border-radius:9px;font-size:15px}
+button{width:100%;padding:15px;background:#20c98b;color:#061a17;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:12px}
+button:active{opacity:.8}
+#preview{max-width:100%;margin-top:12px;border-radius:10px;display:none}
+#result{display:none}
+.signal{font-size:28px;font-weight:bold}
+.buy{color:#20d69a}.sell{color:#ff6474}.none{color:#f3c969}
+.stat{background:#0b1725;padding:12px;border-radius:9px;margin:8px 0}
+small{color:#91a4b9}
+footer{text-align:center;color:#71849a;margin:25px 0;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CHATTI TRADER</h1>
+<p>Интеллектуальный помощник трейдера</p>
+<small>Powered by CHATTI AI</small>
+</header>
+
+<div class="card">
+<h3>01. Загрузить график</h3>
+<input type="file" id="photo" accept="image/*">
+<img id="preview">
+<small>Фотография пока доступна только для просмотра.</small>
+</div>
+
+<div class="card">
+<h3>02. Данные рынка</h3>
+<label>Цены закрытия (от старых к новым)</label>
+<textarea id="prices" rows="6" placeholder="1.0800, 1.0805, 1.0810 ..."></textarea>
+<small>Введи не менее 200 цен закрытия через запятую.</small>
+<button onclick="analyze()">АНАЛИЗИРОВАТЬ ДАННЫЕ</button>
+</div>
+
+<div class="card" id="result">
+<h3>03. Результат анализа</h3>
+<div id="signal" class="signal"></div>
+<div class="stat">Текущая цена: <b id="price"></b></div>
+<div class="stat">EMA 50: <b id="ema50"></b></div>
+<div class="stat">EMA 200: <b id="ema200"></b></div>
+<div class="stat">RSI 14: <b id="rsi"></b></div>
+<h3>Объяснение</h3>
+<ul id="reasons"></ul>
+<div class="stat" id="levels"></div>
+<small>Это техническая оценка по введённым данным, а не гарантия результата сделки.</small>
+</div>
+
+<footer>CHATTI TRADER © 2026<br>Created by CHATTI AI</footer>
+
+<script>
+const photo=document.getElementById("photo");
+photo.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const img=document.getElementById("preview");
+  img.src=e.target.result;
+  img.style.display="block";
+ };
+ reader.readAsDataURL(file);
+});
+
+function ema(data,period){
+ let multiplier=2/(period+1);
+ let value=data[0];
+ for(let i=1;i<data.length;i++){
+  value=data[i]*multiplier+value*(1-multiplier);
+ }
+ return value;
+}
+
+function rsi(data,period=14){
+ let gains=0,losses=0;
+ for(let i=data.length-period;i<data.length;i++){
+  let change=data[i]-data[i-1];
+  if(change>0)gains+=change;
+  else losses-=change;
+ }
+ let avgGain=gains/period;
+ let avgLoss=losses/period;
+ if(avgLoss===0)return 100;
+ return 100-(100/(1+avgGain/avgLoss));
+}
+
+function analyze(){
+ const raw=document.getElementById("prices").value;
+ const data=raw.split(/[,;\s]+/).filter(Boolean).map(Number);
+
+ if(data.length<200||data.some(x=>!Number.isFinite(x)||x<=0)){
+  alert("Введи не менее 200 правильных положительных цен.");
+  return;
+ }
+
+ const price=data[data.length-1];
+ const e50=ema(data,50);
+ const e200=ema(data,200);
+ const r=rsi(data);
+
+ let signal="НЕТ СИГНАЛА";
+ let cls="none";
+ let reasons=[];
+
+ if(e50>e200&&price>e50&&r>50&&r<70){
+  signal="BUY";
+  cls="buy";
+  reasons.push("EMA 50 выше EMA 200: восходящий тренд.");
+  reasons.push("Цена выше EMA 50.");
+  reasons.push("RSI находится между 50 и 70.");
+ }
+ else if(e50<e200&&price<e50&&r<50&&r>30){
+  signal="SELL";
+  cls="sell";
+  reasons.push("EMA 50 ниже EMA 200: нисходящий тренд.");
+  reasons.push("Цена ниже EMA 50.");
+  reasons.push("RSI находится между 30 и 50.");
+ }
+ else{
+  reasons.push("Условия для BUY или SELL не выполнены полностью.");
+  reasons.push("Лучше дождаться более ясной ситуации.");
+ }
+
+ document.getElementById("result").style.display="block";
+ const s=document.getElementById("signal");
+ s.textContent=signal;
+ s.className="signal "+cls;
+
+ document.getElementById("price").textContent=price;
+ document.getElementById("ema50").textContent=e50.toFixed(6);
+ document.getElementById("ema200").textContent=e200.toFixed(6);
+ document.getElementById("rsi").textContent=r.toFixed(2);
+
+ const list=document.getElementById("reasons");
+ list.innerHTML="";
+ reasons.forEach(reason=>{
+  const li=document.createElement("li");
+  li.textContent=reason;
+  list.appendChild(li);
+ });
+
+ document.getElementById("levels").textContent=
+ "Автоматические Stop Loss и Take Profit пока не рассчитываются: для этого нужны дополнительные правила и параметры риска.";
+
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>
