@@ -1,5 +1,48 @@
 
-/* CHATTI TRADER - Trading Analysis Engine */
+const messages = {
+  ru: {
+    short: "Нужно минимум 200 цен закрытия.",
+    invalid: "Проверь цены. Все значения должны быть положительными числами.",
+    buy: "ВОЗМОЖНЫЙ СИГНАЛ BUY",
+    sell: "ВОЗМОЖНЫЙ СИГНАЛ SELL",
+    none: "НЕТ СИГНАЛА",
+    up: "Восходящий тренд подтверждается EMA и RSI.",
+    down: "Нисходящий тренд подтверждается EMA и RSI.",
+    neutral: "Индикаторы пока не подтверждают чёткое направление.",
+    last: "Последняя цена",
+    ema50: "EMA 50",
+    ema200: "EMA 200",
+    rsi: "RSI 14"
+  },
+  tk: {
+    short: "Iň azyndan 200 sany ýapylma bahasy gerek.",
+    invalid: "Bahalary barla. Ähli sanlar noldan uly bolmaly.",
+    buy: "MÜMKIN BOLAN BUY SIGNALY",
+    sell: "MÜMKIN BOLAN SELL SIGNALY",
+    none: "SIGNAL ÝOK",
+    up: "EMA we RSI ýokarlanýan trendi tassyklaýar.",
+    down: "EMA we RSI peselýän trendi tassyklaýar.",
+    neutral: "Indikatorlar entek anyk ugry görkezmeýär.",
+    last: "Soňky baha",
+    ema50: "EMA 50",
+    ema200: "EMA 200",
+    rsi: "RSI 14"
+  },
+  en: {
+    short: "At least 200 closing prices are required.",
+    invalid: "Check prices. All values must be positive numbers.",
+    buy: "POSSIBLE BUY SIGNAL",
+    sell: "POSSIBLE SELL SIGNAL",
+    none: "NO SIGNAL",
+    up: "EMA and RSI indicate an upward trend.",
+    down: "EMA and RSI indicate a downward trend.",
+    neutral: "The indicators do not confirm a clear direction.",
+    last: "Last Price",
+    ema50: "EMA 50",
+    ema200: "EMA 200",
+    rsi: "RSI 14"
+  }
+};
 
 function calculateEMA(prices, period) {
   if (prices.length < period) return null;
@@ -47,32 +90,25 @@ function calculateRSI(prices, period = 14) {
 }
 
 function analyzePrices(prices) {
-  if (!Array.isArray(prices) || prices.length < 200) {
-    return {
-      signal: "NO SIGNAL",
-      message: "At least 200 closing prices are required."
-    };
+  if (prices.length < 200) {
+    return { error: "short" };
   }
 
   if (!prices.every(price => Number.isFinite(price) && price > 0)) {
-    return {
-      signal: "NO SIGNAL",
-      message: "Please enter valid positive prices."
-    };
+    return { error: "invalid" };
   }
 
   const ema50 = calculateEMA(prices, 50);
   const ema200 = calculateEMA(prices, 200);
   const rsi = calculateRSI(prices, 14);
-
   const lastPrice = prices[prices.length - 1];
 
   let signal = "NO SIGNAL";
-  let explanation = "The indicators do not confirm a clear direction.";
+  let explanation = "neutral";
 
   if (lastPrice > ema50 && ema50 > ema200 && rsi > 50 && rsi < 70) {
     signal = "BUY";
-    explanation = "Uptrend confirmed by EMA and RSI.";
+    explanation = "up";
   } else if (
     lastPrice < ema50 &&
     ema50 < ema200 &&
@@ -80,56 +116,71 @@ function analyzePrices(prices) {
     rsi > 30
   ) {
     signal = "SELL";
-    explanation = "Downtrend confirmed by EMA and RSI.";
+    explanation = "down";
   }
 
-  return {
-    signal,
-    explanation,
-    lastPrice,
-    ema50,
-    ema200,
-    rsi
-  };
+  return { signal, explanation, lastPrice, ema50, ema200, rsi };
 }
-
-/* Connect analysis to the application */
 
 document.addEventListener("DOMContentLoaded", function () {
   const button = document.getElementById("analyzeBtn");
   const input = document.getElementById("priceInput");
   const result = document.getElementById("result");
+  const languageSelect = document.getElementById("language");
 
-  if (!button || !input || !result) {
-    console.warn("CHATTI TRADER: Required HTML elements not found.");
-    return;
+  if (!button || !input || !result) return;
+
+  let lastAnalysis = null;
+
+  function getLanguage() {
+    const selected = languageSelect
+      ? languageSelect.value
+      : localStorage.getItem("chattiLanguage");
+
+    return messages[selected] ? selected : "ru";
+  }
+
+  function showResult(analysis) {
+    const lang = messages[getLanguage()];
+
+    if (analysis.error) {
+      result.textContent = lang[analysis.error];
+      return;
+    }
+
+    const title =
+      analysis.signal === "BUY" ? lang.buy :
+      analysis.signal === "SELL" ? lang.sell :
+      lang.none;
+
+    const colorClass =
+      analysis.signal === "BUY" ? "buy" :
+      analysis.signal === "SELL" ? "sell" :
+      "no-signal";
+
+    result.innerHTML = `
+      <h2 class="${colorClass}">${title}</h2>
+      <p>${lang[analysis.explanation]}</p>
+      <p>${lang.last}: ${analysis.lastPrice.toFixed(5)}</p>
+      <p>${lang.ema50}: ${analysis.ema50.toFixed(5)}</p>
+      <p>${lang.ema200}: ${analysis.ema200.toFixed(5)}</p>
+      <p>${lang.rsi}: ${analysis.rsi.toFixed(2)}</p>
+    `;
   }
 
   button.addEventListener("click", function () {
-    const prices = input.value
-      .trim()
+    const prices = input.value.trim()
       .split(/[\s,;]+/)
       .filter(Boolean)
       .map(Number);
 
-    const analysis = analyzePrices(prices);
-
-    if (analysis.signal === "NO SIGNAL" && !analysis.ema50) {
-      result.textContent = analysis.message;
-      return;
-    }
-
-    result.innerHTML = `
-      <h2 class="${analysis.signal === "BUY" ? "buy" :
-        analysis.signal === "SELL" ? "sell" : "no-signal"}">
-        ${analysis.signal}
-      </h2>
-      <p>${analysis.explanation}</p>
-      <p>Last Price: ${analysis.lastPrice.toFixed(5)}</p>
-      <p>EMA 50: ${analysis.ema50.toFixed(5)}</p>
-      <p>EMA 200: ${analysis.ema200.toFixed(5)}</p>
-      <p>RSI 14: ${analysis.rsi.toFixed(2)}</p>
-    `;
+    lastAnalysis = analyzePrices(prices);
+    showResult(lastAnalysis);
   });
+
+  if (languageSelect) {
+    languageSelect.addEventListener("change", function () {
+      if (lastAnalysis) showResult(lastAnalysis);
+    });
+  }
 });
-  
