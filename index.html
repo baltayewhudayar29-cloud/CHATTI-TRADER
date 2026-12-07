@@ -2,165 +2,165 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
- <link rel="stylesheet" href="style.css">
- <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHATTI TRADER</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#09111d;color:#eaf1fa;font-family:Arial,sans-serif;padding:18px}
-header{text-align:center;padding:20px}
-header h1{color:#27d69a;letter-spacing:2px}
-header p{color:#91a4b9}
-.card{background:#142235;border:1px solid #293d54;border-radius:15px;padding:17px;margin:15px 0}
-h3{margin-top:0;color:#65b5ff}
-input,textarea{width:100%;padding:13px;margin:8px 0;background:#091522;color:white;border:1px solid #344b64;border-radius:9px;font-size:15px}
-button{width:100%;padding:15px;background:#20c98b;color:#061a17;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:12px}
-button:active{opacity:.8}
-#preview{max-width:100%;margin-top:12px;border-radius:10px;display:none}
-#result{display:none}
-.signal{font-size:28px;font-weight:bold}
-.buy{color:#20d69a}.sell{color:#ff6474}.none{color:#f3c969}
-.stat{background:#0b1725;padding:12px;border-radius:9px;margin:8px 0}
-small{color:#91a4b9}
-footer{text-align:center;color:#71849a;margin:25px 0;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>CHATTI TRADER</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="container">
+    <header>
+      <h1>CHATTI <span>TRADER</span></h1>
+      <select id="language" aria-label="Language">
+        <option value="ru">Русский</option>
+        <option value="tk">Türkmençe</option>
+        <option value="en">English</option>
+      </select>
+    </header>
 
-<header>
-<h1>CHATTI TRADER</h1>
-<p>Интеллектуальный помощник трейдера</p>
-<small>Powered by CHATTI AI</small>
-</header>
+    <section>
+      <h2 data-i18n="welcome">Добро пожаловать в CHATTI TRADER</h2>
+      <p data-i18n="intro">Простой помощник для технического анализа рынка.</p>
+    </section>
 
-<div class="card">
-<h3>01. Загрузить график</h3>
-<input type="file" id="photo" accept="image/*">
-<img id="preview">
-<small>Фотография пока доступна только для просмотра.</small>
-</div>
+    <section>
+      <h2 data-i18n="analysis">Анализ рынка</h2>
 
-<div class="card">
-<h3>02. Данные рынка</h3>
-<label>Цены закрытия (от старых к новым)</label>
-<textarea id="prices" rows="6" placeholder="1.0800, 1.0805, 1.0810 ..."></textarea>
-<small>Введи не менее 200 цен закрытия через запятую.</small>
-<button onclick="analyze()">АНАЛИЗИРОВАТЬ ДАННЫЕ</button>
-</div>
+      <label data-i18n="instrument">Инструмент</label>
+      <select id="instrument">
+        <option>EUR/USD</option>
+        <option>GBP/USD</option>
+        <option>USD/JPY</option>
+        <option>BTC/USD</option>
+        <option>GOLD</option>
+      </select>
 
-<div class="card" id="result">
-<h3>03. Результат анализа</h3>
-<div id="signal" class="signal"></div>
-<div class="stat">Текущая цена: <b id="price"></b></div>
-<div class="stat">EMA 50: <b id="ema50"></b></div>
-<div class="stat">EMA 200: <b id="ema200"></b></div>
-<div class="stat">RSI 14: <b id="rsi"></b></div>
-<h3>Объяснение</h3>
-<ul id="reasons"></ul>
-<div class="stat" id="levels"></div>
-<small>Это техническая оценка по введённым данным, а не гарантия результата сделки.</small>
-</div>
+      <label data-i18n="timeframe">Таймфрейм</label>
+      <select id="timeframe">
+        <option>M1</option>
+        <option selected>M5</option>
+        <option>M15</option>
+        <option>M30</option>
+        <option>H1</option>
+        <option>H4</option>
+        <option>D1</option>
+      </select>
+    </section>
 
-<footer>CHATTI TRADER © 2026<br>Created by CHATTI AI</footer>
+    <section>
+      <h2 data-i18n="chart">График</h2>
+      <label for="chartImage" data-i18n="upload">Загрузить фотографию графика</label>
+      <input type="file" id="chartImage" accept="image/*">
+      <img id="imagePreview" alt="Chart preview" hidden>
+      <p data-i18n="imageNote">Фотография показывается для просмотра. Автоматическое распознавание графика пока не поддерживается.</p>
+    </section>
 
-<script>
-const photo=document.getElementById("photo");
-photo.addEventListener("change",function(){
- const file=this.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=e=>{
-  const img=document.getElementById("preview");
-  img.src=e.target.result;
-  img.style.display="block";
- };
- reader.readAsDataURL(file);
-});
+    <section>
+      <h2 data-i18n="indicators">Индикаторы</h2>
+      <p>EMA 50</p>
+      <p>EMA 200</p>
+      <p>RSI 14</p>
+    </section>
 
-function ema(data,period){
- let multiplier=2/(period+1);
- let value=data[0];
- for(let i=1;i<data.length;i++){
-  value=data[i]*multiplier+value*(1-multiplier);
- }
- return value;
-}
+    <section>
+      <h2 data-i18n="pricesTitle">Цены закрытия</h2>
+      <p data-i18n="pricesNote">Вставь не менее 200 цен закрытия в хронологическом порядке: от старой к новой. Разделяй пробелами или запятыми.</p>
+      <textarea id="priceInput" placeholder="Например: 1.0800, 1.0810, 1.0820..."></textarea>
+      <button id="analyzeBtn" data-i18n="analyze">АНАЛИЗИРОВАТЬ</button>
+      <div id="result" class="result" aria-live="polite">
+        <p data-i18n="waiting">Результат анализа появится здесь.</p>
+      </div>
+    </section>
 
-function rsi(data,period=14){
- let gains=0,losses=0;
- for(let i=data.length-period;i<data.length;i++){
-  let change=data[i]-data[i-1];
-  if(change>0)gains+=change;
-  else losses-=change;
- }
- let avgGain=gains/period;
- let avgLoss=losses/period;
- if(avgLoss===0)return 100;
- return 100-(100/(1+avgGain/avgLoss));
-}
+    <footer>
+      CHATTI TRADER · <span data-i18n="footer">Инструмент технического анализа. Не является финансовой рекомендацией.</span>
+    </footer>
+  </main>
 
-function analyze(){
- const raw=document.getElementById("prices").value;
- const data=raw.split(/[,;\s]+/).filter(Boolean).map(Number);
+  <script>
+    const translations = {
+      ru: {
+        welcome:"Добро пожаловать в CHATTI TRADER",
+        intro:"Простой помощник для технического анализа рынка.",
+        analysis:"Анализ рынка",
+        instrument:"Инструмент",
+        timeframe:"Таймфрейм",
+        chart:"График",
+        upload:"Загрузить фотографию графика",
+        imageNote:"Фотография показывается для просмотра. Автоматическое распознавание графика пока не поддерживается.",
+        indicators:"Индикаторы",
+        pricesTitle:"Цены закрытия",
+        pricesNote:"Вставь не менее 200 цен закрытия в хронологическом порядке: от старой к новой. Разделяй пробелами или запятыми.",
+        analyze:"АНАЛИЗИРОВАТЬ",
+        waiting:"Результат анализа появится здесь.",
+        footer:"Инструмент технического анализа. Не является финансовой рекомендацией."
+      },
+      tk: {
+        welcome:"CHATTI TRADER programmasyna hoş geldiňiz",
+        intro:"Bazaryň tehniki seljermesi üçin ýönekeý kömekçi.",
+        analysis:"Bazar seljermesi",
+        instrument:"Söwda guraly",
+        timeframe:"Wagt aralygy",
+        chart:"Grafik",
+        upload:"Grafik suratyny ýükle",
+        imageNote:"Surat diňe görkezmek üçin. Grafikden awtomatiki maglumat tanamak häzirlikçe ýok.",
+        indicators:"Indikatorlar",
+        pricesTitle:"Ýapylma bahalary",
+        pricesNote:"Iň azyndan 200 sany ýapylma bahasyny köne bahadan täze baha çenli tertipde giriziň. Aralaryny boşluk ýa-da otur bilen bölüň.",
+        analyze:"SELJERMEK",
+        waiting:"Seljermäniň netijesi şu ýerde görkeziler.",
+        footer:"Tehniki seljeriş guraly. Maliýe maslahaty däldir."
+      },
+      en: {
+        welcome:"Welcome to CHATTI TRADER",
+        intro:"A simple assistant for technical market analysis.",
+        analysis:"Market analysis",
+        instrument:"Instrument",
+        timeframe:"Timeframe",
+        chart:"Chart",
+        upload:"Upload chart image",
+        imageNote:"The image is shown for viewing. Automatic chart recognition is not currently supported.",
+        indicators:"Indicators",
+        pricesTitle:"Closing prices",
+        pricesNote:"Enter at least 200 closing prices in chronological order, oldest to newest. Separate them with spaces or commas.",
+        analyze:"ANALYZE",
+        waiting:"Analysis results will appear here.",
+        footer:"Technical analysis tool. Not financial advice."
+      }
+    };
 
- if(data.length<200||data.some(x=>!Number.isFinite(x)||x<=0)){
-  alert("Введи не менее 200 правильных положительных цен.");
-  return;
- }
+    const languageSelect = document.getElementById("language");
 
- const price=data[data.length-1];
- const e50=ema(data,50);
- const e200=ema(data,200);
- const r=rsi(data);
+    function setLanguage(language) {
+      document.documentElement.lang = language;
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        const key = element.dataset.i18n;
+        if (translations[language][key]) {
+          element.textContent = translations[language][key];
+        }
+      });
+      languageSelect.value = language;
+      localStorage.setItem("chattiLanguage", language);
+    }
 
- let signal="НЕТ СИГНАЛА";
- let cls="none";
- let reasons=[];
+    languageSelect.addEventListener("change", event => {
+      setLanguage(event.target.value);
+    });
 
- if(e50>e200&&price>e50&&r>50&&r<70){
-  signal="BUY";
-  cls="buy";
-  reasons.push("EMA 50 выше EMA 200: восходящий тренд.");
-  reasons.push("Цена выше EMA 50.");
-  reasons.push("RSI находится между 50 и 70.");
- }
- else if(e50<e200&&price<e50&&r<50&&r>30){
-  signal="SELL";
-  cls="sell";
-  reasons.push("EMA 50 ниже EMA 200: нисходящий тренд.");
-  reasons.push("Цена ниже EMA 50.");
-  reasons.push("RSI находится между 30 и 50.");
- }
- else{
-  reasons.push("Условия для BUY или SELL не выполнены полностью.");
-  reasons.push("Лучше дождаться более ясной ситуации.");
- }
+    setLanguage(localStorage.getItem("chattiLanguage") || "ru");
 
- document.getElementById("result").style.display="block";
- const s=document.getElementById("signal");
- s.textContent=signal;
- s.className="signal "+cls;
+    const chartImage = document.getElementById("chartImage");
+    const imagePreview = document.getElementById("imagePreview");
 
- document.getElementById("price").textContent=price;
- document.getElementById("ema50").textContent=e50.toFixed(6);
- document.getElementById("ema200").textContent=e200.toFixed(6);
- document.getElementById("rsi").textContent=r.toFixed(2);
+    chartImage.addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      imagePreview.src = URL.createObjectURL(file);
+      imagePreview.hidden = false;
+    });
+  </script>
 
- const list=document.getElementById("reasons");
- list.innerHTML="";
- reasons.forEach(reason=>{
-  const li=document.createElement("li");
-  li.textContent=reason;
-  list.appendChild(li);
- });
-
- document.getElementById("levels").textContent=
- "Автоматические Stop Loss и Take Profit пока не рассчитываются: для этого нужны дополнительные правила и параметры риска.";
-
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
-}
-</script>
-<script src="script.js"></script>
-</body> 
+  <script src="script.js"></script>
+</body>
 </html>
